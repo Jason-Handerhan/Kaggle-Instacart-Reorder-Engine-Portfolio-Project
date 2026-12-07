@@ -22,6 +22,10 @@ table _Model_Evaluation_Measures
 		formatString: 0.00000
 		lineageTag: c4ae2324-42cd-4b1f-90f4-44283517510c
 
+	/// Number of distinct models in evaluation_metrics (respects any Model, Type or Split filters in context)
+	measure 'Models Evaluated' = DISTINCTCOUNT(evaluation_metrics[Model])
+		formatString: 0
+
 	/// Plain-language definition of whichever evaluation metric is currently selected in Evaluation Metric Parameter
 	measure Dynamic_Metric_Description = ```
 			
