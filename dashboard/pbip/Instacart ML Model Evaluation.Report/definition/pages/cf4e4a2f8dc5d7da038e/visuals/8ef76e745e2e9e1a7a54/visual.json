@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "8ef76e745e2e9e1a7a54",
+  "position": {
+    "x": 3,
+    "y": 238,
+    "z": 2000,
+    "height": 480,
+    "width": 739,
+    "tabOrder": 2000
+  },
+  "visualGroup": {
+    "displayName": "Feature Importance (Champion Base Model)",
+    "groupMode": "ScaleMode"
+  }
+}

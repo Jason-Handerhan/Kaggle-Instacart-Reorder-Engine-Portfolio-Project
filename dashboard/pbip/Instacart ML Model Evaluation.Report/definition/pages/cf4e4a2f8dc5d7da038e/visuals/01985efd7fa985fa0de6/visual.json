@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "01985efd7fa985fa0de6",
+  "position": {
+    "x": 1255,
+    "y": 51.92307692307692,
+    "z": 7000,
+    "height": 42.780748663101605,
+    "width": 244,
+    "tabOrder": 5000
+  },
+  "visualGroup": {
+    "displayName": "Top Right Panel",
+    "groupMode": "ScaleMode"
+  }
+}

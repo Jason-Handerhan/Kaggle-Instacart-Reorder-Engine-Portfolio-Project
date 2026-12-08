@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "94fcd9a19d92f6d3c32e",
+  "position": {
+    "x": 0,
+    "y": 40,
+    "z": 1000,
+    "height": 440,
+    "width": 748.9,
+    "tabOrder": 1000
+  },
+  "visualGroup": {
+    "displayName": "Donut Chart",
+    "groupMode": "ScaleMode"
+  },
+  "parentGroupName": "f9f8ca8c637ff9a0eef9"
+}

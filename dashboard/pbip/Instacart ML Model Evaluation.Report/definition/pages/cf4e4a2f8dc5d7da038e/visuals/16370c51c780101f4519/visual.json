@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "16370c51c780101f4519",
+  "position": {
+    "x": 616,
+    "y": 0,
+    "z": 2000,
+    "height": 92,
+    "width": 231,
+    "tabOrder": 2000
+  },
+  "visualGroup": {
+    "displayName": "NDCG@5 Card",
+    "groupMode": "ScaleMode"
+  },
+  "parentGroupName": "c9c81d482f45e89d351d"
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "c26e3b7734e17906fc78",
+  "position": {
+    "x": 0,
+    "y": 0,
+    "z": 4000,
+    "height": 92,
+    "width": 231,
+    "tabOrder": 0
+  },
+  "visualGroup": {
+    "displayName": "Annual Profit Lift Card",
+    "groupMode": "ScaleMode"
+  },
+  "parentGroupName": "c9c81d482f45e89d351d"
+}

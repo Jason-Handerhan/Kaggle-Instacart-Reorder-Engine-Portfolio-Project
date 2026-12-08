@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "6e894eb65fbef8dfb875",
+  "position": {
+    "x": 31.007751937984494,
+    "y": 45.21963824289406,
+    "z": 2000,
+    "height": 68.47545219638242,
+    "width": 602.0671834625323,
+    "tabOrder": 8000
+  },
+  "visualGroup": {
+    "displayName": "Champion Model",
+    "groupMode": "ScaleMode"
+  }
+}

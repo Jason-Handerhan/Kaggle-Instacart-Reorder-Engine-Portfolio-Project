@@ -40,6 +40,7 @@ ref table Validation_Evaluation_Metrics
 ref table _SelectionMeasures
 ref table Feature_Importance_Chart_Types
 ref table _CurrentPages
+ref table _Champion_Summary_Measures
 
 ref cultureInfo en-US
 

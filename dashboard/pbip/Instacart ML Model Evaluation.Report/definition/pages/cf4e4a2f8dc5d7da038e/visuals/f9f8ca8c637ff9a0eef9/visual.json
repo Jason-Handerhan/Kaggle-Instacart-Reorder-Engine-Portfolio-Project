@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "f9f8ca8c637ff9a0eef9",
+  "position": {
+    "x": 750,
+    "y": 238,
+    "z": 3000,
+    "height": 480,
+    "width": 748.9,
+    "tabOrder": 3000
+  },
+  "visualGroup": {
+    "displayName": "Optimal Weights (Donut or Pie)",
+    "groupMode": "ScaleMode"
+  }
+}

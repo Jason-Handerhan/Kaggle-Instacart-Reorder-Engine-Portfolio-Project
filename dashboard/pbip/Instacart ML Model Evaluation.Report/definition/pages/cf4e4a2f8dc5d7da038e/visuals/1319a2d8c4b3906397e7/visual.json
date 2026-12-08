@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "1319a2d8c4b3906397e7",
+  "position": {
+    "x": 1,
+    "y": 0,
+    "z": 1000,
+    "height": 37,
+    "width": 335,
+    "tabOrder": 0
+  },
+  "visualGroup": {
+    "displayName": "Chart Selection",
+    "groupMode": "ScaleMode"
+  },
+  "parentGroupName": "f9f8ca8c637ff9a0eef9"
+}
