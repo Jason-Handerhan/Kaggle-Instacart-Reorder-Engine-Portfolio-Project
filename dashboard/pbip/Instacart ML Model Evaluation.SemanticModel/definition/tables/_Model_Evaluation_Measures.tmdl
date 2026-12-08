@@ -461,6 +461,116 @@ table _Model_Evaluation_Measures
 			```
 		lineageTag: df7baecc-ff2e-4c2e-b674-d4153e5a2a0b
 
+	/// Optimal blending weight share of each base model in the champion ensemble (follows Champion_Model; does not change with the data split). Blank if the champion is not one of the five ensembles and not a base model
+	measure 'Champion Ensemble Weight' =
+			
+			VAR Champion = [Champion_Model]
+			VAR BaseModel = MAX(optimal_ensemble_weights[model_name])
+			RETURN
+			    SWITCH(
+			        Champion,
+			        "LightGBM Ranker + XGBoost Classifier", SUM(optimal_ensemble_weights[ens1_lgb_rank_xgb_class]),
+			        "LightGBM Ranker + LightGBM Classifier", SUM(optimal_ensemble_weights[ens2_lgb_rank_lgb_class]),
+			        "XGBoost Ranker + LightGBM Classifier", SUM(optimal_ensemble_weights[ens3_xgb_rank_lgb_class]),
+			        "XGBoost Ranker + XGBoost Classifier", SUM(optimal_ensemble_weights[ens4_xgb_rank_xgb_class]),
+			        "Full Ensemble (All Base Models)", SUM(optimal_ensemble_weights[ens5_all_base_models]),
+			        IF(BaseModel = Champion, 1)
+			    )
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// Name of the base model with the largest optimal weight in the champion ensemble (if tied, the last by name)
+	measure Champion_Top_Base_Model =
+			
+			VAR Weights =
+			    ADDCOLUMNS(
+			        ALL(optimal_ensemble_weights[model_name]),
+			        "@Weight", [Champion Ensemble Weight]
+			    )
+			VAR MaxWeight = MAXX(Weights, [@Weight])
+			RETURN
+			    MAXX(FILTER(Weights, [@Weight] = MaxWeight), optimal_ensemble_weights[model_name])
+		formatString: General
+
+	/// Mean absolute SHAP of each feature for the base model with the largest weight in the champion ensemble, on the selected data split (log-odds for classifiers, raw score units for rankers)
+	measure 'Champion Top Base Model SHAP' =
+			
+			VAR TopModel = [Champion_Top_Base_Model]
+			RETURN
+			    CALCULATE(
+			        SUM(power_bi_shap_barplots[mean_absolute_shap]),
+			        power_bi_shap_barplots[model_name] = TopModel
+			    )
+		formatString: 0.000
+
+	/// Title of the Champion Summary SHAP chart: names the base model with the largest weight in the champion ensemble
+	measure Champion_SHAP_Chart_Title =
+			
+			"Feature Importance: Mean Absolute SHAP - " & [Champion_Top_Base_Model]
+		formatString: General
+
+	/// Documentation shown on the Champion Summary Info Page (HTML)
+	measure HTML_Champion_Summary_Info = ```
+			
+			"
+			<div style='font-family: ""Segoe UI"", Helvetica, Arial, sans-serif; color: #2D3748; line-height: 1.6; width: 100%; padding: 10px 25px;'>
+			
+			    <!-- PURPOSE -->
+			    <div style='margin-bottom: 25px;'>
+			        <h2 style='color: #1A365D; border-bottom: 2px solid #2B6CB0; padding-bottom: 8px; margin-top: 0; font-size: 22px;'>Purpose</h2>
+			        <p style='font-size: 14px; text-align: justify;'>
+			            This page summarizes the champion model on its own, at a glance: what it is worth (annual profit lift), how good it is (Recall@5, NDCG@5, Precision@5 and F1@5) and what it is made of (which features drive its largest base model, and how its ensemble blends the base models). The champion is the model with the highest validation Recall@5, as chosen on the Model Evaluation page; the banner at the top shows its name.
+			        </p>
+			    </div>
+			
+			    <!-- HOW TO USE -->
+			    <div style='margin-bottom: 25px;'>
+			        <h2 style='color: #1A365D; border-bottom: 2px solid #2B6CB0; padding-bottom: 8px; font-size: 22px;'>How to Use This Page</h2>
+			        <ul style='font-size: 14px; padding-left: 20px; margin-top: 10px;'>
+			            <li style='margin-bottom: 8px;'><strong>Data Split Slicer (top right):</strong> Switch between <span style='font-family: Consolas, monospace; background-color: #EFEFEF; padding: 2px 5px; border-radius: 3px; font-size: 12px;'>Test</span> and <span style='font-family: Consolas, monospace; background-color: #EFEFEF; padding: 2px 5px; border-radius: 3px; font-size: 12px;'>Validation</span>. It changes the five cards and the SHAP chart. It does not change the donut chart, because the ensemble weights have no data split.</li>
+			            <li style='margin-bottom: 8px;'><strong>Cards:</strong> Annual Profit Lift, Recall@5, NDCG@5, Precision@5 and F1@5 of the champion model.</li>
+			            <li style='margin-bottom: 8px;'><strong>Feature importance chart (bottom left):</strong> Mean absolute SHAP of each feature for the base model with the largest optimal weight in the champion ensemble. The chart title names that base model.</li>
+			            <li style='margin-bottom: 8px;'><strong>Donut chart (bottom right):</strong> The optimal weight of each base model in the champion ensemble.</li>
+			            <li style='margin-bottom: 8px;'><strong>Info icons:</strong> Hover over an icon for a short description of what the banner or chart shows.</li>
+			        </ul>
+			        <p style='font-size: 14px;'>Everything on this page follows the champion: if a different model becomes the champion, the cards, chart title, SHAP chart and donut update without any change to the report.</p>
+			    </div>
+			
+			    <!-- DEFINITIONS -->
+			    <div style='margin-bottom: 25px;'>
+			        <h2 style='color: #1A365D; border-bottom: 2px solid #2B6CB0; padding-bottom: 8px; font-size: 22px;'>Key Definitions</h2>
+			        <ul style='font-size: 14px; padding-left: 20px; margin-top: 10px;'>
+			            <li style='margin-bottom: 12px;'>
+			                <strong>Annual Profit Lift:</strong> The additional annual profit the champion model is estimated to add over having no recommendation widget, from the conversion, churn and average-order-value drivers combined. It is calculated from the model's Recall@5 and the assumptions of the Financial Impact page.
+			                <div style='background-color: #FFF8E6; border-left: 4px solid #D69E2E; padding: 10px 16px; margin: 8px 0; width: 95%;'>
+			                    <strong>Assumptions:</strong> This page has no assumption slicers. Annual Profit Lift uses the Financial Impact assumptions (conversion rate, churn rate, conversion lift, AOV lift and churn reduction) at their default values. To test other assumptions, use the sensitivity controls on the Financial Impact page; they do not carry over to this page.
+			                </div>
+			            </li>
+			            <li style='margin-bottom: 12px;'><strong>Recall @ 5:</strong> Out of all the products a user actually reordered, the share captured in the model's top 5 recommendations.</li>
+			            <li style='margin-bottom: 12px;'><strong>NDCG @ 5:</strong> Quality of the ranking; rewards placing true reorders higher in the top 5 list.</li>
+			            <li style='margin-bottom: 12px;'><strong>Precision @ 5:</strong> Out of the 5 recommendations shown, the share that were actual reorders.</li>
+			            <li style='margin-bottom: 12px;'><strong>F1 @ 5:</strong> The harmonic mean of Precision@5 and Recall@5.</li>
+			            <li style='margin-bottom: 12px;'><strong>Mean absolute SHAP:</strong> The average size of a feature's contribution to the model's predictions, regardless of direction. A longer bar means a more influential feature. Values are in log-odds for classifiers and raw score units for rankers.</li>
+			            <li style='margin-bottom: 12px;'><strong>Optimal ensemble weights:</strong> The share each base model contributes to the champion ensemble's blended prediction. The weights of an ensemble add up to 100%, and a base model that is not part of the ensemble has a weight of 0%.</li>
+			        </ul>
+			    </div>
+			
+			    <!-- DATA SOURCES -->
+			    <div>
+			        <h2 style='color: #1A365D; border-bottom: 2px solid #2B6CB0; padding-bottom: 8px; font-size: 22px;'>Data Sources</h2>
+			        <ul style='font-size: 14px; padding-left: 20px; margin-top: 10px;'>
+			            <li style='margin-bottom: 8px;'><strong>Evaluation metrics:</strong> Recall@5, NDCG@5, Precision@5 and F1@5 per model and data split, from the modeling pipeline. The champion is chosen on validation Recall@5.</li>
+			            <li style='margin-bottom: 8px;'><strong>SHAP feature importance:</strong> Mean absolute SHAP per feature, base model and data split.</li>
+			            <li style='margin-bottom: 8px;'><strong>Optimal ensemble weights:</strong> Blending weights of each base model for each ensemble.</li>
+			            <li style='margin-bottom: 8px;'><strong>Financial assumptions:</strong> Instacart SEC filing figures and the Financial Impact page's assumptions, at their default values.</li>
+			            <li style='margin-bottom: 8px;'><strong>Dataset:</strong> Models and dashboard were built on the Instacart Online Grocery Basket Analysis dataset: <span style='font-family: Consolas, monospace; background-color: #F7FAFC; padding: 3px 6px; border-radius: 4px; font-size: 13px; border: 1px solid #E2E8F0; color: #2B6CB0;'>https://www.kaggle.com/datasets/yasserh/instacart-online-grocery-basket-analysis-dataset</span></li>
+			        </ul>
+			    </div>
+			
+			</div>
+			"
+			```
+		formatString: General
+
 	/// Placeholder column — this table exists only to host measures
 	column Column1
 		dataType: string
