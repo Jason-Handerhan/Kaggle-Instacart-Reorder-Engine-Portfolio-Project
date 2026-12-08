@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "97d6b3eeefc10e9c66a2",
+  "position": {
+    "x": 757,
+    "y": 250,
+    "z": 4100,
+    "height": 462,
+    "width": 737,
+    "tabOrder": 8000
+  },
+  "visualGroup": {
+    "displayName": "Ensemble Weights",
+    "groupMode": "ScaleMode"
+  }
+}
