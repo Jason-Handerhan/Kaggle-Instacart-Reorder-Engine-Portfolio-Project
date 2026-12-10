@@ -1,0 +1,63 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Open Champion Metrics",
+  "name": "facf2243051daf62ff55",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "58f78906fa68ffd7dc8f",
+      "8988810baebed5303c0d",
+      "1d71070fcc7d1b096c61",
+      "55e2fbd3885b9d95994d",
+      "8cd8cb95c3c12030b0f9",
+      "d62930f87f804698c70e",
+      "7a9cd3c79c11246d30ca"
+    ],
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.11",
+    "activeSection": "ed92124eba61f5d2c93b",
+    "sections": {
+      "ed92124eba61f5d2c93b": {
+        "visualContainers": {
+          "8988810baebed5303c0d": {
+            "singleVisual": {
+              "visualType": "shape",
+              "objects": {}
+            }
+          },
+          "55e2fbd3885b9d95994d": {
+            "singleVisual": {
+              "visualType": "shape",
+              "objects": {}
+            }
+          },
+          "8cd8cb95c3c12030b0f9": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "d62930f87f804698c70e": {
+            "singleVisual": {
+              "visualType": "clusteredBarChart",
+              "objects": {}
+            }
+          },
+          "7a9cd3c79c11246d30ca": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          }
+        },
+        "visualContainerGroups": {
+          "58f78906fa68ffd7dc8f": {
+            "isHidden": false
+          }
+        }
+      }
+    }
+  }
+}

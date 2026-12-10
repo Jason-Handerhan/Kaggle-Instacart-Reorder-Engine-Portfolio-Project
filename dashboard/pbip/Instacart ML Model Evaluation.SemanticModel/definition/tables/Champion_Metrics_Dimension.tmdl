@@ -1,0 +1,36 @@
+/// Dimension table listing the four evaluation metrics (Recall@5, NDCG@5, Precision@5, F1@5) shown in the Champion Summary pop-up bar chart.
+table Champion_Metrics_Dimension
+
+	/// Name of the evaluation metric
+	column Metric
+		dataType: string
+		summarizeBy: none
+		sourceColumn: [Metric]
+		sortByColumn: 'Sort Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Display order of the metric in the pop-up bar chart
+	column 'Sort Order'
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: [Sort Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Champion_Metrics_Dimension = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "Metric", STRING,
+				    "Sort Order", INTEGER,
+				    {
+				        {"Recall@5", 0},
+				        {"NDCG@5", 1},
+				        {"Precision@5", 2},
+				        {"F1@5", 3}
+				    }
+				)
+
+	annotation PBI_Id = 5b1f0c2e7a3d4e69a8c4d2f1e0b97a36

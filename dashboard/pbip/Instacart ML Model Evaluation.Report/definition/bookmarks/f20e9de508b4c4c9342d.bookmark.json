@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Pie",
+  "name": "f20e9de508b4c4c9342d",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "5589aca1ca1b3b78b5ae",
+      "19211b7aeed48df509a8"
+    ],
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.11",
+    "activeSection": "ed92124eba61f5d2c93b",
+    "sections": {
+      "ed92124eba61f5d2c93b": {
+        "visualContainers": {
+          "5589aca1ca1b3b78b5ae": {
+            "singleVisual": {
+              "visualType": "pieChart",
+              "objects": {}
+            }
+          },
+          "19211b7aeed48df509a8": {
+            "singleVisual": {
+              "visualType": "donutChart",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

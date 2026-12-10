@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "1d71070fcc7d1b096c61",
+  "position": {
+    "x": 398.66499999999996,
+    "y": 159.625,
+    "z": 1000,
+    "height": 400,
+    "width": 700,
+    "tabOrder": 8001
+  },
+  "visualGroup": {
+    "displayName": "Pop-Up Chart",
+    "groupMode": "ScaleMode"
+  },
+  "parentGroupName": "58f78906fa68ffd7dc8f"
+}

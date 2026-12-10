@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "49a0e7b70c0ab66ec1ee",
+  "position": {
+    "x": 1403.8461538461538,
+    "y": 3.9209928003031447,
+    "z": 3000,
+    "height": 42.30769230769231,
+    "width": 78.53846153846158,
+    "tabOrder": 2000
+  },
+  "visualGroup": {
+    "displayName": "Email & Page Info",
+    "groupMode": "ScaleMode"
+  },
+  "parentGroupName": "dbefaed794f8ecb544f6"
+}
