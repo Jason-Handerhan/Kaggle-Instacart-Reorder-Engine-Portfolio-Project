@@ -1,0 +1,56 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Open Champion Metrics Pop-up",
+  "name": "20f057b39e4dbda513bd",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "78fa2bbedfc5d6f0e60c",
+      "7bf474612510418466b5",
+      "f53040c58b8c3a27cceb",
+      "30cc5ed2fce29c476bc9",
+      "1317d419f8d7704b0413",
+      "f7d536bfb6b9d2a829de",
+      "2e280318fb7795e40570"
+    ],
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.11",
+    "activeSection": "8ce16edd3a249018775a",
+    "sections": {
+      "8ce16edd3a249018775a": {
+        "visualContainers": {
+          "f7d536bfb6b9d2a829de": {
+            "singleVisual": {
+              "visualType": "clusteredBarChart",
+              "objects": {}
+            }
+          }
+        },
+        "visualContainerGroups": {
+          "78fa2bbedfc5d6f0e60c": {
+            "isHidden": false
+          }
+        }
+      }
+    },
+    "objects": {
+      "merge": {
+        "outspacePane": [
+          {
+            "properties": {
+              "expanded": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

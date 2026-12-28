@@ -1,0 +1,25 @@
+/// Calculated dimension listing the four champion evaluation metrics (Recall@5, NDCG@5, Precision@5, F1@5), used as the category axis of the Champion Summary metrics pop-up chart.
+table Champion_Metric_Dimensions
+
+	/// Name of the evaluation metric (Recall@5, NDCG@5, Precision@5 or F1@5)
+	column Metric
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Metric
+		sortByColumn: 'Sort Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Display order of the metric in the pop-up chart
+	column 'Sort Order'
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: sum
+		sourceColumn: Sort Order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Champion_Metric_Dimensions = calculated
+		mode: import
+		source = DATATABLE("Metric", STRING, "Sort Order", INTEGER, {{"Recall@5", 1}, {"NDCG@5", 2}, {"Precision@5", 3}, {"F1@5", 4}})

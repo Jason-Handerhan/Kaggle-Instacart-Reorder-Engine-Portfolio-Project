@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "79243e2b585df625e510",
+  "position": {
+    "x": 295,
+    "y": 0,
+    "z": 2000,
+    "height": 92,
+    "width": 260,
+    "tabOrder": 2000
+  },
+  "visualGroup": {
+    "displayName": "Recall@5 Card",
+    "groupMode": "ScaleMode"
+  },
+  "parentGroupName": "a99bada11e9451fc914b"
+}

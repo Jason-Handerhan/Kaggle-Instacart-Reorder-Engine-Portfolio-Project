@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "78fa2bbedfc5d6f0e60c",
+  "position": {
+    "x": 3,
+    "y": 1,
+    "z": 9000,
+    "height": 719,
+    "width": 1497,
+    "tabOrder": 11000
+  },
+  "visualGroup": {
+    "displayName": "Pop-Up Champion Metrics",
+    "groupMode": "ScaleMode"
+  },
+  "isHidden": true
+}

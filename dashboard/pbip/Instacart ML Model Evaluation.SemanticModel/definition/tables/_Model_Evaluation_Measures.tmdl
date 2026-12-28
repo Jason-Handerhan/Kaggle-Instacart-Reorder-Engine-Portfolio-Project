@@ -268,6 +268,65 @@ table _Model_Evaluation_Measures
 			```
 		lineageTag: ccbf51b1-3bb8-4b04-9711-b0630ad33193
 
+	/// Optimal blending weight of each base model (rows of optimal_ensemble_weights) in the champion ensemble. Follows Champion_Model, ignores the data split. Blank for base models with zero weight; if the champion is a single base model, that model gets weight 1.
+	measure 'Champion Ensemble Weight' =
+			
+			VAR Champion = [Champion_Model]
+			VAR BaseModel = SELECTEDVALUE(optimal_ensemble_weights[model_name])
+			VAR ChampWeight =
+			    SWITCH(
+			        Champion,
+			        "Full Ensemble (All Base Models)", [ensemble_weights_all_base_models],
+			        "XGBoost Ranker + XGBoost Classifier", [ensemble_weights_xgb_rank_xgb_class],
+			        "XGBoost Ranker + LightGBM Classifier", [ensemble_weights_xgb_rank_lgbm_class],
+			        "LightGBM Ranker + XGBoost Classifier", [ensemble_weights_lgbm_rank_xgb_class],
+			        "LightGBM Ranker + LightGBM Classifier", [ensemble_weights_lgbm_rank_lgbm_class],
+			        IF(Champion = BaseModel, 1)
+			    )
+			RETURN
+			IF(ChampWeight > 0, ChampWeight)
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// Name of the base model with the largest optimal weight in the champion ensemble (ties resolved alphabetically)
+	measure 'Champion Top Base Model' =
+			
+			VAR Weights =
+			    ADDCOLUMNS(
+			        ALL(optimal_ensemble_weights[model_name]),
+			        "@Weight", [Champion Ensemble Weight]
+			    )
+			VAR TopWeight = MAXX(Weights, [@Weight])
+			RETURN
+			MAXX(FILTER(Weights, [@Weight] = TopWeight), optimal_ensemble_weights[model_name])
+		formatString: General
+
+	/// Title for the champion feature-importance chart, naming the base model with the largest weight in the champion ensemble
+	measure 'Champion Top Base Model Title' = "Feature Importance (Mean Absolute SHAP): " & [Champion Top Base Model]
+		formatString: General
+
+	/// Mean absolute SHAP of each feature for the base model with the largest weight in the champion ensemble. Follows the data split slicer.
+	measure 'Champion Top Base Model SHAP' =
+			
+			VAR TopModel = [Champion Top Base Model]
+			RETURN
+			CALCULATE(
+			    SUM(power_bi_shap_barplots[mean_absolute_shap]),
+			    power_bi_shap_barplots[model_name] = TopModel
+			)
+		formatString: 0.000
+
+	/// Champion model's value for the evaluation metric on the Champion_Metric_Dimensions row (Recall@5, NDCG@5, Precision@5 or F1@5). Follows the data split slicer.
+	measure 'Champion Metric Value' =
+			
+			SWITCH(
+			    SELECTEDVALUE(Champion_Metric_Dimensions[Metric]),
+			    "Recall@5", [Champion Recall],
+			    "NDCG@5", [Champion NDCG],
+			    "Precision@5", [Champion Precision],
+			    "F1@5", [Champion F1]
+			)
+		formatString: 0.0000
+
 	measure HTML_Model_Evaluation_Info = ```
 			
 			"
@@ -393,6 +452,132 @@ table _Model_Evaluation_Measures
 			"
 			```
 		lineageTag: 497e8aee-d57c-48da-99c9-688228ae623d
+
+	/// HTML text of the Champion Summary info page: purpose, how to use the page, key formulas, chart notes and data source
+	measure HTML_Champion_Summary_Info = ```
+			
+			"
+			<div style='font-family: ""Segoe UI"", Helvetica, Arial, sans-serif; color: #2D3748; line-height: 1.6; width: 100%; padding: 10px 25px;'>
+			    
+			    <!-- EXECUTIVE SUMMARY & CONTEXT -->
+			    <div style='margin-bottom: 25px;'>
+			        <h2 style='color: #1A365D; border-bottom: 2px solid #2B6CB0; padding-bottom: 8px; margin-top: 0; font-size: 22px; display: flex; align-items: center;'>
+			            <svg style='width:24px; height:24px; margin-right:8px; fill:#1A365D;' viewBox='0 0 24 24'><path d='M19,1H5A2,2 0 0,0 3,3V21A2,2 0 0,0 5,23H19A2,2 0 0,0 21,21V3A2,2 0 0,0 19,1M19,21H5V3H19V21M17,11V9H11V11H17M17,15V13H11V15H17M17,19V17H11V19H17M7,9H9V11H7V9M7,13H9V15H7V13M7,17H9V19H7V17Z'/></svg>
+			            Executive Summary & Context
+			        </h2>
+			        <p style='font-size: 14px; text-align: justify;'>
+			            This page summarizes the champion model alone: the model with the highest validation Recall@5, which powers the personalized 'Top 5' reorder recommendation widget. It answers three questions at a glance: what the champion is worth (Annual Profit Lift), how good it is (Recall@5, NDCG@5, Precision@5 and F1@5), and what it is made of (the optimal weight of each base model in the champion ensemble, and which features drive the base model with the largest weight). Annual Profit Lift uses the Financial Impact assumptions at their default values: this page has no assumption slicers, so to explore other assumptions use the Financial Impact page.
+			        </p>
+			    </div>
+			
+			    <!-- HOW TO NAVIGATE THIS PAGE -->
+			    <div style='margin-bottom: 25px;'>
+			        <h2 style='color: #1A365D; border-bottom: 2px solid #2B6CB0; padding-bottom: 8px; font-size: 22px; display: flex; align-items: center;'>
+			            <svg style='width:24px; height:24px; margin-right:8px; fill:#1A365D;' viewBox='0 0 24 24'><path d='M15,19A3,3 0 0,1 12,22A3,3 0 0,1 9,19C9,17.66 9.87,16.5 11,16.1V11.9C9.13,11.5 7.6,10.16 7.1,8.3L3.66,9.5L2.94,7.4L6.4,6.2C6.7,4.35 8.16,2.9 10,2.4V1H12V2.4C13.84,2.9 15.3,4.35 15.6,6.2L19.06,5L19.78,7.1L16.34,8.3C15.84,10.16 14.31,11.5 12.43,11.9V16.1C13.56,16.5 14.43,17.66 14.43,19H15M11,4A2,2 0 0,0 9,6A2,2 0 0,0 11,8A2,2 0 0,0 13,6A2,2 0 0,0 11,4Z'/></svg>
+			            How to Navigate This Page
+			        </h2>
+			        <ul style='font-size: 14px; padding-left: 20px; margin-top: 10px;'>
+			            <li style='margin-bottom: 12px;'><strong>Top Right Controls:</strong> The data split toggle and the metrics pop-up button.<ul style='padding-left: 20px; margin-top: 6px; list-style-type: circle;'>
+			                    <li style='margin-bottom: 4px;'><span style='font-style: italic; font-weight: normal; color: #4A5568;'>Data Split Toggle:</span> Flip the metric cards, the feature importance chart and the pop-up chart between <span style='font-family: Consolas, monospace; background-color: #EFEFEF; padding: 2px 5px; border-radius: 3px; font-size: 12px;'>Validation</span> and <span style='font-family: Consolas, monospace; background-color: #EFEFEF; padding: 2px 5px; border-radius: 3px; font-size: 12px;'>Test</span> data. It does not change the ensemble weights, which have no data split.</li>
+			                    <li style='margin-bottom: 4px;'><span style='font-style: italic; font-weight: normal; color: #4A5568;'>Spreadsheet Icon:</span> Opens a pop-up with a horizontal bar chart of the champion's <span style='font-family: Consolas, monospace; background-color: #EFEFEF; padding: 2px 5px; border-radius: 3px; font-size: 12px;'>Recall@5</span>, <span style='font-family: Consolas, monospace; background-color: #EFEFEF; padding: 2px 5px; border-radius: 3px; font-size: 12px;'>NDCG@5</span>, <span style='font-family: Consolas, monospace; background-color: #EFEFEF; padding: 2px 5px; border-radius: 3px; font-size: 12px;'>Precision@5</span> and <span style='font-family: Consolas, monospace; background-color: #EFEFEF; padding: 2px 5px; border-radius: 3px; font-size: 12px;'>F1@5</span> for the selected data split. Use the close button in the pop-up to return to the page.</li>
+			                </ul></li>
+			            <li style='margin-bottom: 8px;'><strong>Metric Cards:</strong> Annual Profit Lift, Recall@5, NDCG@5, Precision@5 and F1@5 for the champion model (crown icon), for the selected data split.</li>
+			            <li style='margin-bottom: 8px;'><strong>Feature Importance Chart (bottom left):</strong> Mean absolute SHAP by feature for the base model with the largest optimal weight in the champion ensemble. The chart title names that base model; features are listed in order of importance.</li>
+			            <li style='margin-bottom: 8px;'><strong>Donut / Pie Buttons (bottom right):</strong> Switch the optimal weights chart between a donut and a pie. Both show the same champion ensemble weights and the donut shows when the page opens.</li>
+			        </ul>
+			    </div>
+			
+			    <!-- KEY FORMULAS & DEFINITIONS -->
+			    <div style='margin-bottom: 25px;'>
+			        <h2 style='color: #1A365D; border-bottom: 2px solid #2B6CB0; padding-bottom: 8px; font-size: 22px; display: flex; align-items: center;'>
+			            <svg style='width:24px; height:24px; margin-right:8px; fill:#1A365D;' viewBox='0 0 24 24'><path d='M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M19 19H5V5H19V19M11.5 6.4L10.1 5L7 8.1L3.9 5L2.5 6.4L5.6 9.5L2.5 12.6L3.9 14L7 10.9L10.1 14L11.5 12.6L8.4 9.5L11.5 6.4M18.5 7H13V9H18.5V7M18.5 10H13V12H18.5V10M18.5 14H13V16H18.5V14M18.5 17H13V19H18.5V17Z'/></svg>
+			            Key Formulas & Definitions
+			        </h2>
+			        <ul style='font-size: 14px; padding-left: 20px; margin-top: 10px;'>
+			            <li style='margin-bottom: 20px;'>
+			                <strong>Annual Profit Lift (Champion Profit Lift):</strong> The additional annual profit the champion model is projected to add, driven by its Recall@5 through the Financial Impact assumptions (at their default values here).
+			                <div style='background-color: #F7FAFC; border-left: 4px solid #4A5568; padding: 12px 20px; margin: 8px 0; font-family: ""Segoe UI"", Arial, sans-serif; font-size: 14px; color: #1A202C; width: 95%; display: flex; align-items: center;'><span style='font-family: Consolas, monospace; font-size: 13px; font-weight: bold; margin-right: 10px;'>Annual Profit Lift</span> = Conversion Profit Lift + Churn Profit Lift + AOV Profit Lift</div>
+			            </li>
+			            <li style='margin-bottom: 20px;'>
+			                <strong>Recall @ 5 (Primary Metric):</strong> Out of all the products a user actually reordered in their next basket, what percentage did the model successfully capture in its top 5 recommendations?
+			                <div style='background-color: #F7FAFC; border-left: 4px solid #4A5568; padding: 12px 20px; margin: 8px 0; font-family: ""Segoe UI"", Arial, sans-serif; font-size: 14px; color: #1A202C; width: 95%; display: flex; align-items: center;'>
+			                    <span style='font-family: Consolas, monospace; font-size: 13px; font-weight: bold; margin-right: 10px;'>Recall@5</span> = 
+			                    <div style='display: inline-flex; flex-direction: column; align-items: center; text-align: center; padding: 0 10px; vertical-align: middle;'>
+			                        <span style='border-bottom: 1px solid #4A5568; padding-bottom: 2px; font-weight: 500;'>True Reorders in Top 5</span>
+			                        <span style='padding-top: 2px; font-weight: 500;'>Total Actual Reorders</span>
+			                    </div>
+			                </div>
+			            </li>
+			            <li style='margin-bottom: 20px;'>
+			                <strong>NDCG @ 5 (Normalized Discounted Cumulative Gain):</strong> Measures the quality of the ranking. It rewards the model for placing true reorders higher in the top 5 list.
+			                <div style='background-color: #F7FAFC; border-left: 4px solid #4A5568; padding: 12px 20px; margin: 8px 0; width: 95%;'>
+			                    <div style='display: flex; align-items: center; margin-bottom: 15px;'>
+			                        <span style='font-family: Consolas, monospace; font-size: 13px; font-weight: bold; margin-right: 10px;'>NDCG@5</span> = 
+			                        <div style='display: inline-flex; flex-direction: column; align-items: center; text-align: center; padding: 0 10px; vertical-align: middle;'>
+			                            <span style='border-bottom: 1px solid #4A5568; padding-bottom: 2px; font-weight: 500;'>DCG@5</span>
+			                            <span style='padding-top: 2px; font-weight: 500;'>IDCG@5</span>
+			                        </div>
+			                    </div>
+			                    <div style='font-size: 13px; color: #2D3748;'>
+			                        <strong>DCG@5:</strong> <span style='font-family: Consolas, monospace;'>&sum; (Relevance<sub>i</sub> / log<sub>2</sub>(i+1))</span> — Penalizes relevant items found lower in the list.<br>
+			                        <strong>IDCG@5:</strong> The maximum possible DCG (Ideal list) which normalizes the score between 0 and 1.
+			                    </div>
+			                </div>
+			            </li>
+			            <li style='margin-bottom: 20px;'>
+			                <strong>Precision @ 5:</strong> Out of the 5 recommendations presented to the user, what percentage were actual reorders?
+			                <div style='background-color: #F7FAFC; border-left: 4px solid #4A5568; padding: 12px 20px; margin: 8px 0; font-family: ""Segoe UI"", Arial, sans-serif; font-size: 14px; color: #1A202C; width: 95%; display: flex; align-items: center;'>
+			                    <span style='font-family: Consolas, monospace; font-size: 13px; font-weight: bold; margin-right: 10px;'>Precision@5</span> = 
+			                    <div style='display: inline-flex; flex-direction: column; align-items: center; text-align: center; padding: 0 10px; vertical-align: middle;'>
+			                        <span style='border-bottom: 1px solid #4A5568; padding-bottom: 2px; font-weight: 500;'>True Reorders in Top 5</span>
+			                        <span style='padding-top: 2px; font-weight: 500;'>5</span>
+			                    </div>
+			                </div>
+			            </li>
+			            <li style='margin-bottom: 15px;'>
+			                <strong>F1-Score @ 5:</strong> The harmonic mean of Precision and Recall, identifying if one metric is inflated at the expense of another.
+			                <div style='background-color: #F7FAFC; border-left: 4px solid #4A5568; padding: 12px 20px; margin: 8px 0; font-family: ""Segoe UI"", Arial, sans-serif; font-size: 14px; color: #1A202C; width: 95%; display: flex; align-items: center;'>
+			                    <span style='font-family: Consolas, monospace; font-size: 13px; font-weight: bold; margin-right: 10px;'>F1@5</span> = 2 &times; 
+			                    <div style='display: inline-flex; flex-direction: column; align-items: center; text-align: center; padding: 0 10px; vertical-align: middle;'>
+			                        <span style='border-bottom: 1px solid #4A5568; padding-bottom: 2px; font-weight: 500;'>Precision@5 &times; Recall@5</span>
+			                        <span style='padding-top: 2px; font-weight: 500;'>Precision@5 + Recall@5</span>
+			                    </div>
+			                </div>
+			            </li>
+			        </ul>
+			    </div>
+			
+			    <!-- UNDERSTANDING THE FEATURE IMPORTANCE AND WEIGHTS CHARTS -->
+			    <div style='margin-bottom: 25px;'>
+			        <h2 style='color: #1A365D; border-bottom: 2px solid #2B6CB0; padding-bottom: 8px; font-size: 22px; display: flex; align-items: center;'>
+			            <svg style='width:24px; height:24px; margin-right:8px; fill:#1A365D;' viewBox='0 0 24 24'><path d='M21,11A1,1 0 0,1 20,12A1,1 0 0,1 19,11A1,1 0 0,1 20,10A1,1 0 0,1 21,11M16,5A1,1 0 0,1 15,6A1,1 0 0,1 14,5A1,1 0 0,1 15,4A1,1 0 0,1 16,5M17,17A1,1 0 0,1 16,18A1,1 0 0,1 15,17A1,1 0 0,1 16,16A1,1 0 0,1 17,17M10,7A1,1 0 0,1 9,8A1,1 0 0,1 8,7A1,1 0 0,1 9,6A1,1 0 0,1 10,7M12,14A1.5,1.5 0 0,1 10.5,15.5A1.5,1.5 0 0,1 9,14A1.5,1.5 0 0,1 10.5,12.5A1.5,1.5 0 0,1 12,14M6,18A1.5,1.5 0 0,1 4.5,19.5A1.5,1.5 0 0,1 3,18A1.5,1.5 0 0,1 4.5,16.5A1.5,1.5 0 0,1 6,18M5,11A1,1 0 0,1 4,12A1,1 0 0,1 3,11A1,1 0 0,1 4,10A1,1 0 0,1 5,11M1,22V2H3V20H22V22H1Z'/></svg>
+			            Understanding the Feature Importance and Weights Charts
+			        </h2>
+			        <ul style='font-size: 14px; padding-left: 20px; margin-top: 10px;'>
+			            <li style='margin-bottom: 8px;'><strong>What is SHAP?</strong> SHAP breaks down how much each feature contributed to predictions. The mean absolute SHAP of a feature is the average size of its contribution, regardless of direction, so a longer bar means a more important feature.</li>
+			            <li style='margin-bottom: 8px;'><strong>Which base model?</strong> The chart follows the champion: it shows the base model with the largest optimal weight in the champion ensemble, and updates if the champion changes.</li>
+			            <li style='margin-bottom: 8px;'><strong>Optimal Weights:</strong> The share of the champion ensemble's blend given to each base model. The shares sum to 100% and do not change with the data split. Base models with no weight in the champion do not appear.</li>
+			            <li style='margin-bottom: 8px;'><strong>Donut or Pie:</strong> The two views are interchangeable; use the Donut and Pie buttons above the chart to switch.</li>
+			        </ul>
+			    </div>
+			
+			    <!-- DATA SOURCES -->
+			    <div>
+			        <h2 style='color: #1A365D; border-bottom: 2px solid #2B6CB0; padding-bottom: 8px; font-size: 22px; display: flex; align-items: center;'>
+			            <svg style='width:24px; height:24px; margin-right:8px; fill:#1A365D;' viewBox='0 0 24 24'><path d='M12 20C16.42 20 20 18.21 20 16V18C20 20.21 16.42 22 12 22C7.58 22 4 20.21 4 18V16C4 18.21 7.58 20 12 20M12 2C16.42 2 20 3.79 20 6C20 8.21 16.42 10 12 10C7.58 10 4 8.21 4 6C4 3.79 7.58 2 12 2M12 14C16.42 14 20 12.21 20 10V12C20 14.21 16.42 16 12 16C7.58 16 4 14.21 4 12V10C4 12.21 7.58 14 12 14Z'/></svg>
+			            Data Sources
+			        </h2>
+			        <ul style='font-size: 14px; padding-left: 20px; margin-top: 10px;'>
+			            <li style='margin-bottom: 8px;'>
+			                <strong>'InstaCart' Online Grocery Basket Analysis Dataset:</strong> Models and dashboard were built utilizing: <span style='font-family: Consolas, monospace; background-color: #F7FAFC; padding: 3px 6px; border-radius: 4px; font-size: 13px; border: 1px solid #E2E8F0; color: #2B6CB0;'>https://www.kaggle.com/datasets/yasserh/instacart-online-grocery-basket-analysis-dataset</span>
+			            </li>
+			        </ul>
+			    </div>
+			
+			</div>
+			"
+			```
+		formatString: General
 
 	measure HTML_Icon_Author_Credit = ```
 			
