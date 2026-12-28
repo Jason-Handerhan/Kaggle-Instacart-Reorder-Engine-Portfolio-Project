@@ -196,7 +196,7 @@
             "bookmark": {
               "expr": {
                 "Literal": {
-                  "Value": "06084826f652bafcaba9"
+                  "Value": "'06084826f652bafcaba9'"
                 }
               }
             }
